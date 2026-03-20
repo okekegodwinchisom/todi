@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todi - Simple To-Do List</title>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        danger: '#EF4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto p-4 max-w-2xl">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">Todi</h1>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <form hx-post="/tasks" hx-target="#task-list" hx-swap="beforeend" class="flex gap-2">
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Add a new task..."
+                    required
+                    class="flex-grow px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                <button
+                    type="submit"
+                    class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                    Add
+                </button>
+            </form>
+        </div>
+
+        <div id="task-list" class="space-y-4">
+            <!-- Tasks will be loaded here via HTMX -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load tasks when the page loads
+            htmx.ajax('GET', '/tasks', {target: '#task-list', swap: 'innerHTML'});
+
+            // Handle task completion
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('complete-task')) {
+                    const taskId = e.target.dataset.taskId;
+                    htmx.ajax('PUT', `/tasks/${taskId}/complete`, {
+                        target: `#task-${taskId}`,
+                        swap: 'outerHTML'
+                    });
+                }
+
+                // Handle task deletion
+                if (e.target.classList.contains('delete-task')) {
+                    const taskId = e.target.dataset.taskId;
+                    htmx.ajax('DELETE', `/tasks/${taskId}`, {
+                        target: `#task-${taskId}`,
+                        swap: 'outerHTML'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
